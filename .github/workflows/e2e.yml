@@ -121,11 +121,23 @@ jobs:
           done
           echo "FoundryVTT ready after ${counter}s"
 
-      - name: Install Playwright browsers
-        run: npx playwright install --with-deps chromium
-
+      # The official image ships Chromium and its system deps, skipping the slow
+      # (and occasionally hanging) `playwright install --with-deps` apt step.
+      # Its tag must match the installed @playwright/test version exactly.
       - name: Run E2E tests
-        run: npm run test:e2e
+        run: |
+          PW_VERSION=$(node -p "require('@playwright/test/package.json').version")
+          docker run --rm \
+            --network host \
+            --ipc host \
+            --user "$(id -u):$(id -g)" \
+            -e HOME=/tmp \
+            -e CI \
+            -e FOUNDRY_URL \
+            -v "$GITHUB_WORKSPACE":/work \
+            -w /work \
+            "mcr.microsoft.com/playwright:v${PW_VERSION}-noble" \
+            npm run test:e2e
 
       - name: Upload Playwright report
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
