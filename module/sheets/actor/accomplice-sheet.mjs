@@ -35,7 +35,7 @@ export class ParanoiaAccompliceSheet extends ParanoiaActor {
     data.enrichedPlans = await textEditor.enrichHTML(data.system.plans);
     data.enrichedBasics = await textEditor.enrichHTML(data.system.basics);
     data.enrichedGear = await textEditor.enrichHTML(data.system.gear);
-    data.enrichedMutantPowers = await textEditor.enrichHTML(data.system.mutantPowers);
+    data.enrichedMutantPower = await textEditor.enrichHTML(data.system.mutantPower);
     data.enrichedQuote = await textEditor.enrichHTML(data.system.quote);
 
     return data;

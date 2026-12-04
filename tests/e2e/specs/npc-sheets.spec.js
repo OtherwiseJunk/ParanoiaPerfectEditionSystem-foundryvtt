@@ -102,10 +102,44 @@ test.describe("NPC Sheets", () => {
       await expect(sheet.locator('input[name="system.moxie.value"]')).toBeVisible();
     });
 
-    test("has Mutant Powers editor section", async () => {
+    test("has Mutant Power editor section", async () => {
       const sheet = page.locator(selectors.actorSheet.accomplice).first();
       await expect(sheet).toBeVisible({ timeout: 10_000 });
-      await expect(sheet.locator('label[for="system.mutantPowers"]')).toBeVisible();
+      await expect(sheet.locator('label[for="system.mutantPower"]')).toBeVisible();
+    });
+
+    test("uses the Accomplice data model", async () => {
+      const usesModel = await page.evaluate((name) => {
+        const actor = game.actors.find((a) => a.name === name);
+        return actor.system instanceof CONFIG.Actor.dataModels.accomplice;
+      }, ACTOR_NAMES.accomplice);
+      expect(usesModel).toBe(true);
+    });
+
+    test("migrates legacy mutantPowers data to mutantPower", async () => {
+      const migrated = await page.evaluate(() =>
+        CONFIG.Actor.dataModels.accomplice.migrateData({ mutantPowers: "<p>Legacy</p>" }),
+      );
+      expect(migrated.mutantPower).toBe("<p>Legacy</p>");
+    });
+
+    test("persists the Mutant Power field", async () => {
+      const value = "<p>E2E-Teleportation</p>";
+      const saved = await page.evaluate(
+        async ({ name, value }) => {
+          const actor = game.actors.find((a) => a.name === name);
+          await actor.update({ "system.mutantPower": value });
+          return actor.system.mutantPower;
+        },
+        { name: ACTOR_NAMES.accomplice, value },
+      );
+      expect(saved).toBe(value);
+      const sheet = page.locator(selectors.actorSheet.accomplice).first();
+      await expect(
+        sheet
+          .locator('[data-edit="system.mutantPower"], prose-mirror[name="system.mutantPower"]')
+          .first(),
+      ).toContainText("E2E-Teleportation");
     });
   });
 });

@@ -114,7 +114,7 @@ Hooks.once("init", async function () {
     troubleshooter: ParanoiaTroubleshooterData,
     nobody: ParanoiaNobodyData,
     somebody: ParanoiaSomebodyData,
-    acomplice: ParanoiaAccompliceData,
+    accomplice: ParanoiaAccompliceData,
   });
 
   Object.assign(CONFIG.Item.dataModels, {
