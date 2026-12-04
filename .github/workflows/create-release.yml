@@ -6,8 +6,14 @@ on:
       - "v*.*.*" # Triggers on tags like v0.5.1
 
 jobs:
+  e2e:
+    name: E2E Tests
+    uses: ./.github/workflows/e2e.yml
+    secrets: inherit
+
   prepare-release:
     name: Prepare Release
+    needs: e2e
     runs-on: ubuntu-latest
 
     steps:
